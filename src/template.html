@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Olist • Sales overview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#122947;font:14px "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}main,.nav{width:min(96%,1580px);margin:auto}header{background:#10243e;color:white}.nav,.flex,.filters,.brand{display:flex;align-items:center;gap:12px}.nav,.flex{justify-content:space-between}.nav{min-height:84px;padding:14px 0;flex-wrap:wrap}.brand{font-size:27px;letter-spacing:-1px;font-weight:700}.brand span{font-size:20px;font-weight:500;border-left:1px solid #57708a;padding-left:18px;margin-left:6px;letter-spacing:-.6px}
+button,select{font:inherit;cursor:pointer;border:1px solid #536780;color:white;background:#203954;padding:10px 12px;border-radius:8px}select{min-width:115px}button:hover,select:hover{border-color:#5adbc4}button:last-child{background:#9bf0d7;color:#10354b;font-weight:bold;border-color:transparent}label{font-size:12px;color:#c8d3e2}label select{margin-left:6px;font-size:14px}h1,h2,p{margin:0}h2{font-size:17px;letter-spacing:-.35px}p,.muted{color:#5e7189;font-size:13px}.info{margin:16px 0}.info strong{font-weight:600;color:#23615d}.cards,.charts{display:grid;gap:14px}.cards{grid-template-columns:1.25fr repeat(4,1fr) 1.2fr}.charts{grid-template-columns:1.32fr 1fr;margin-top:14px}article{min-width:0;background:white;border:1px solid #dee6ef;border-radius:14px;padding:19px;box-shadow:0 2px 4px #19385903}.cards article{padding:17px}.cards b{display:block;font-size:clamp(19px,1.7vw,29px);letter-spacing:-.8px;margin-top:10px;white-space:nowrap}.cards article:first-child{background:#153c64;color:#fff;border-color:#153c64}.cards article:first-child p{color:#bcdef0}.cards p{font-weight:600}.cards article:nth-child(5) b{color:#057c6a}
+#trend svg{display:block;width:100%;height:240px;overflow:visible}#trend text{font:12px Arial;fill:#60738a}#tip{background:#eff5ff;color:#1f55ac;border-radius:7px;font-size:12px;padding:7px 10px}.bar{display:grid;grid-template-columns:minmax(130px,33%) 1fr 102px;gap:10px;align-items:center;font-size:13px}.bar span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bar b{text-align:right;font-weight:600}.track{border-radius:4px;background:#f1f5fa;height:10px}.track i{display:block;background:#109987;border-radius:4px;height:100%}#states i{background:#3d76e9}#states .track{height:13px}#states .bar{grid-template-columns:115px 1fr 130px}.rank{margin-top:12px;display:grid;min-height:224px;gap:5px}.mix{display:flex;justify-content:space-around;align-items:center;gap:22px;min-height:237px}.ring{width:38%;max-width:198px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}.hole{border-radius:50%;background:white;width:72%;height:72%;display:grid;align-content:center;text-align:center}.hole b{font-size:clamp(15px,1.45vw,22px);letter-spacing:-.6px}#legend{flex:1;max-width:360px}#legend>div{padding:11px 0;border-bottom:1px solid #edf1f7}#legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}#legend p{margin:3px 0 0 18px;font-size:12px}footer{padding:14px 0 18px;line-height:1.6}#empty{margin-top:20px}
+@media(max-width:1200px){.cards{grid-template-columns:repeat(3,1fr)}.charts{grid-template-columns:1fr 1fr}.bar{font-size:12px}.mix{gap:10px}.filters{flex-wrap:wrap}}
+@media(max-width:950px){.charts{grid-template-columns:1fr}.cards b{font-size:22px}}
+@media(max-width:620px){.cards{grid-template-columns:1fr 1fr}.cards,.charts{gap:8px}.cards article,article{padding:12px}.cards b{font-size:clamp(15px,4.2vw,21px)}.info,.flex{flex-wrap:wrap}.bar,#states .bar{grid-template-columns:32% 1fr 96px;gap:5px}.nav{gap:18px}.filters{gap:8px}select{min-width:92px}#trend{overflow:auto}#trend svg{min-width:570px}.mix{min-height:220px}.mix .flex{font-size:12px;gap:4px}.brand span{font-size:18px}.hole b{font-size:13px}}
+@media print{@page{size:A3 landscape;margin:6mm}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}button{display:none}.charts{grid-template-columns:1.32fr 1fr}.cards{grid-template-columns:1.25fr repeat(4,1fr) 1.2fr}.cards b{font-size:21px}}
+</style>
+<header><div class="nav"><div class="brand"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="#9bf0d7" d="M1 11L16 3 31 11 16 19Z"/><path fill="#36bda5" d="M1 15L16 23 31 15V22L16 30 1 22Z"/></svg>Olist<span>Sales overview</span></div>
+<div class="filters"><label>Year<select id="year"><option value="">All years</option></select></label><label>State<select id="state"><option value="">All states</option></select></label><button id="reset">Reset</button><button id="export">↓ &nbsp;Monthly CSV</button></div></div></header>
+<main><div class="flex info"><p id="period"></p><p><strong>● &nbsp; Delivered orders</strong> &nbsp; / &nbsp; Brazil &nbsp; / &nbsp; BRL</p></div>
+<article id="empty" hidden>No delivered orders for this year and state. Select another combination or press Reset.</article>
+<div id="content"><div class="cards" id="cards"></div><div class="charts">
+<article><div class="flex"><h2>Monthly revenue</h2><span id="tip"></span></div><div id="trend"></div></article>
+<article><div class="flex"><h2>Top 10 categories</h2><p>Item revenue · R$</p></div><div class="rank" id="categories"></div></article>
+<article><div class="flex"><h2>Top 7 customer states</h2><p>Item revenue · R$</p></div><div id="states" class="rank"></div></article>
+<article><div class="flex"><h2>Payment mix</h2><p>Share of amount paid</p></div><div class="mix"><div class="ring" id="ring"><div class="hole"><p>Total paid</p><b id="paid"></b></div></div><div id="legend"></div></div></article>
+</div></div><footer><p>Source · Olist Brazilian e-commerce dataset. Revenue excludes freight. Payment mix uses reported payments, including split transactions. Orders and customers are distinct within the selection. Months follow purchase dates.</p></footer></main>
+<script>
+const data=__DATA__;
+const $=s=>document.getElementById(s),num=n=>n.toLocaleString('en-US'),cash=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),money=n=>'R$ '+cash(n);
+const compact=n=>n>=1e8?(n/1e8).toFixed(2)+'M':n>=1e5?(n/1e5).toFixed(1)+'K':cash(n);
+for(const id of ['year','state'])for(const v of data[id])$(id).add(new Option(v,v))
+function bucket(){return {orders:0,buyers:0,units:0,revenue:0,freight:0}}
+
+
+function ranked(id,obj,n){
+ const arr=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,n);
+ $(id).style.minHeight=arr.length<4?'auto':'224px';
+ $(id).innerHTML=arr.map(([k,v])=>'<div class="bar"><span title="'+k+'">'+k+'</span><div class="track"><i style="width:'+100*v/arr[0][1]+'%"></i></div><b>'+cash(v)+'</b></div>').join('')
+}
+function mix(obj){
+ const colors=['#2563eb','#0b9c88','#f3af41','#9264dc'],total=Object.values(obj).reduce((a,b)=>a+b,0);
+ let angle=0,parts=[];$('legend').innerHTML='';$('paid').textContent='R$ '+compact(total);
+ Object.entries(obj).sort((a,b)=>b[1]-a[1]).forEach(([name,v],i)=>{
+ const pct=v*100/total;parts.push(colors[i]+' '+angle+'% '+(angle+pct)+'%');angle+=pct;
+ $('legend').innerHTML+='<div><div class="flex"><span><i style="background:'+colors[i]+'"></i>'+name+'</span><b>'+pct.toFixed(2)+'%</b></div><p>'+money(v)+'</p></div>'
+ });
+ $('ring').style.background=total?'conic-gradient('+parts.join(',')+')':'#eef2fa'
+}
+function label(m){return new Date(m+'-01T00:00Z').toLocaleString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})}
+function trend(months){
+ const keys=Object.keys(months),v=keys.map(m=>months[m].revenue),max=Math.max(...v),last=v.length-1;
+ const x=i=>62+i*644/last,y=n=>207-n*182/max;
+ let svg='<svg viewBox="0 0 750 244" role="img" aria-label="Revenue by purchase month"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#3b82f6" stop-opacity=".27"/><stop offset="1" stop-color="#3b82f6" stop-opacity=".015"/></linearGradient></defs>';
+ for(let i=0;i<=4;i++){let n=max*i/4;svg+='<path d="M62 '+y(n)+'H706" stroke="#dce5f0" stroke-dasharray="4 4"/><text x="52" y="'+(y(n)+4)+'" text-anchor="end">'+(i?compact(n):0)+'</text>'}
+ const pts=v.map((n,i)=>x(i)+','+y(n)).join(' ');
+ svg+='<polygon points="62,207 '+pts+' 706,207" fill="url(#fade)"/><polyline points="'+pts+'" stroke="#2563eb" stroke-width="3" fill="none" stroke-linejoin="round"/>';
+ v.forEach((n,i)=>{
+ if(i===last||(i%Math.ceil(v.length/7)===0&&last-i>v.length/10))svg+='<text text-anchor="middle" x="'+x(i)+'" y="232">'+label(keys[i])+'</text>';
+ svg+='<circle cx="'+x(i)+'" cy="'+y(n)+'" r="'+(n==max?6:4)+'" fill="'+(n==max?'#079987':'#2563eb')+'" stroke="white" stroke-width="1.5"/>'
+ });
+ v.forEach((n,i)=>{let w=644/last;svg+='<rect tabindex="0" aria-label="'+label(keys[i])+' '+money(n)+'" x="'+Math.max(0,x(i)-w/2)+'" y="0" width="'+w+'" height="215" fill="transparent"/>'});
+ $('trend').innerHTML=svg+'</svg>';
+ function tip(i,prefix=''){$('tip').textContent=prefix+label(keys[i])+' · '+money(v[i])}
+ $('trend').querySelectorAll('rect').forEach((el,i)=>el.onfocus=el.onclick=el.onmouseenter=()=>tip(i));
+ $('trend').onmouseleave=()=>tip(v.indexOf(max),'Peak · ');$('trend').onmouseleave()
+}
+let csv;
+function render(){
+ const year=$('year').value,state=$('state').value,months={}; const selected=data[year+'|'+state],{all,cats,states,pay}=selected;
+ for(let i=0;i<24;i++){const m=new Date(Date.UTC(2016,i+8,1)).toISOString().slice(0,7);if(m.startsWith(year))months[m]=bucket()}
+ Object.assign(months,selected.months);
+
+
+
+ const keys=Object.keys(months);$('period').textContent=label(keys[0])+' – '+label(keys.at(-1))+'   /   '+(state||'All customer states');
+ const count=all.orders;$('empty').hidden=!!count;$('content').hidden=$('export').disabled=!count;if(!count)return;
+
+ $('cards').innerHTML=[['Item revenue',money(all.revenue)],['Delivered orders',num(count)],['Unique customers',num(all.buyers)],['Units sold',num(all.units)],['Avg. order value',money(all.revenue/count)],['Freight',money(all.freight)]].map(([k,v])=>'<article><p>'+k+'</p><b>'+v+'</b></article>').join('');
+ ranked('states',states,7);ranked('categories',cats,10);mix(pay);trend(months);
+ csv=['Month,State,Revenue BRL,Delivered orders,Customers,Units,Average order BRL,Freight BRL',...keys.map(m=>{let b=months[m];return [m,state||'All',(b.revenue/100).toFixed(2),b.orders,b.buyers,b.units,b.orders?(b.revenue/100/b.orders).toFixed(2):'',(b.freight/100).toFixed(2)].join(',')})].join('\r\n')
+}
+$('year').onchange=$('state').onchange=render;
+$('reset').onclick=()=>{$('year').value=$('state').value='';render()};
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Olist_'+($('year').value||'all')+'_'+($('state').value||'Brazil')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+render()
+</script></html>

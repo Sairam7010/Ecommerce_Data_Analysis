@@ -1,0 +1,17 @@
+dataset/
+*.csv
+*.zip
+*.pbix
+*.pbip
+*.bim
+.venv/
+venv/
+.env*
+*.pem
+*.key
+*.log
+.ipynb_checkpoints/
+__pycache__/
+.vscode/
+.DS_Store
+Thumbs.db
